@@ -1,0 +1,115 @@
+Bursa Malaysia (XKLS) — 2026-06  [Asia/Kuala_Lumpur, 09:00-17:00 local, half-day close 12:30]
+---------------------------------------------------------------------------------------------
+Date        Day  Status          Holiday / note
+---------------------------------------------------------------------------------------------
+2026-06-01  Mon  closed-holiday  Birthday of Yang di-Pertuan Agong
+2026-06-02  Tue  closed-holiday  Wesak Day (observed)
+2026-06-03  Wed  open            
+2026-06-04  Thu  open            
+2026-06-05  Fri  open            
+2026-06-06  Sat  closed-weekend  
+2026-06-07  Sun  closed-weekend  
+2026-06-08  Mon  open            
+2026-06-09  Tue  open            
+2026-06-10  Wed  open            
+2026-06-11  Thu  open            
+2026-06-12  Fri  open            
+2026-06-13  Sat  closed-weekend  
+2026-06-14  Sun  closed-weekend  
+2026-06-15  Mon  open            
+2026-06-16  Tue  open            
+2026-06-17  Wed  closed-holiday  Awal Muharram
+2026-06-18  Thu  open            
+2026-06-19  Fri  open            
+2026-06-20  Sat  closed-weekend  
+2026-06-21  Sun  closed-weekend  
+2026-06-22  Mon  open            
+2026-06-23  Tue  open            
+2026-06-24  Wed  open            
+2026-06-25  Thu  open            
+2026-06-26  Fri  open            
+2026-06-27  Sat  closed-weekend  
+2026-06-28  Sun  closed-weekend  
+2026-06-29  Mon  open            
+2026-06-30  Tue  open            
+---------------------------------------------------------------------------------------------
+Trading days: 19 (19 full + 0 half-day), closed days: 11
+
+Nasdaq Stockholm (XSTO) — 2026-12  [Europe/Stockholm, 09:00-17:30 local, half-day close 13:00]
+----------------------------------------------------------------------------------------------
+Date        Day  Status          Holiday / note
+----------------------------------------------------------------------------------------------
+2026-12-01  Tue  open            
+2026-12-02  Wed  open            
+2026-12-03  Thu  open            
+2026-12-04  Fri  open            
+2026-12-05  Sat  closed-weekend  
+2026-12-06  Sun  closed-weekend  
+2026-12-07  Mon  open            
+2026-12-08  Tue  open            
+2026-12-09  Wed  open            
+2026-12-10  Thu  open            
+2026-12-11  Fri  open            
+2026-12-12  Sat  closed-weekend  
+2026-12-13  Sun  closed-weekend  
+2026-12-14  Mon  open            
+2026-12-15  Tue  open            
+2026-12-16  Wed  open            
+2026-12-17  Thu  open            
+2026-12-18  Fri  open            
+2026-12-19  Sat  closed-weekend  
+2026-12-20  Sun  closed-weekend  
+2026-12-21  Mon  open            
+2026-12-22  Tue  open            
+2026-12-23  Wed  open            
+2026-12-24  Thu  closed-holiday  Christmas Eve
+2026-12-25  Fri  closed-holiday  Christmas Day
+2026-12-26  Sat  closed-weekend  
+2026-12-27  Sun  closed-weekend  
+2026-12-28  Mon  open            
+2026-12-29  Tue  open            
+2026-12-30  Wed  open            
+2026-12-31  Thu  closed-holiday  New Year's Eve
+----------------------------------------------------------------------------------------------
+Trading days: 20 (20 full + 0 half-day), closed days: 11
+
+Bursa Malaysia (XKLS) — 2026-02  [Asia/Kuala_Lumpur, 09:00-17:00 local, half-day close 12:30]
+---------------------------------------------------------------------------------------------
+Date        Day  Status          Holiday / note
+---------------------------------------------------------------------------------------------
+2026-02-01  Sun  closed-weekend  
+2026-02-02  Mon  closed-holiday  Thaipusam and Federal Territory Day (observed)
+2026-02-03  Tue  open            
+2026-02-04  Wed  open            
+2026-02-05  Thu  open            
+2026-02-06  Fri  open            
+2026-02-07  Sat  closed-weekend  
+2026-02-08  Sun  closed-weekend  
+2026-02-09  Mon  open            
+2026-02-10  Tue  open            
+2026-02-11  Wed  open            
+2026-02-12  Thu  open            
+2026-02-13  Fri  open            
+2026-02-14  Sat  closed-weekend  
+2026-02-15  Sun  closed-weekend  
+2026-02-16  Mon  half-day        Eve of Chinese New Year
+2026-02-17  Tue  closed-holiday  Chinese New Year
+2026-02-18  Wed  closed-holiday  Chinese New Year (2nd day)
+2026-02-19  Thu  open            
+2026-02-20  Fri  open            
+2026-02-21  Sat  closed-weekend  
+2026-02-22  Sun  closed-weekend  
+2026-02-23  Mon  open            
+2026-02-24  Tue  open            
+2026-02-25  Wed  open            
+2026-02-26  Thu  open            
+2026-02-27  Fri  open            
+2026-02-28  Sat  closed-weekend  
+---------------------------------------------------------------------------------------------
+Trading days: 17 (16 full + 1 half-day), closed days: 11
+
+Settlement examples (T+2):
+  XKLS trade 2026-05-26 (open) -> settles 2026-05-29
+  XKLS trade 2026-05-29 (open) -> settles 2026-06-04
+  XSTO trade 2026-12-22 (open) -> settles 2026-12-28
+  XSTO trade 2026-12-23 (open) -> settles 2026-12-29
