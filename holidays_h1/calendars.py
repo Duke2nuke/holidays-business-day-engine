@@ -1,25 +1,27 @@
-"""Holidays H1 prototype — market calendars for XKLS and XSTO.
+"""Holidays H1 prototype — market calendars for XKLS, XSTO and XPHS.
 
 Stdlib-only. Mirrors the ``holidays`` library's dict-like API:
 ``cal[date]`` returns the holiday name (or raises KeyError), ``date in cal``
 tests for a full-day closure, ``cal.get(date)`` returns ``None`` when open.
 
 Scope (see README): this prototype covers ONLY exchanges the GSoC 2026
-financial-markets project did NOT do — Bursa Malaysia (XKLS) and Nasdaq
-Stockholm (XSTO) — plus the business-day engine that project did not build.
+financial-markets project did NOT do — Bursa Malaysia (XKLS), Nasdaq
+Stockholm (XSTO) and the Philippine Stock Exchange (XPHS, in
+``philippine_stock_exchange.py``) — plus the business-day engine that
+project did not build.
 
-Sources are cited per rule in the comments below. Every date below was
-cross-checked against pandas_market_calendars (see validate.py); the
-cross-check FOUND real disagreements on Bursa dates, which are documented
-in validation_report.md rather than hidden.
+Upstream status (3 Dec 2026 — read before touching the real repo):
+XKLS has open PR #4279 (yashgoyal0110) and XSTO was merged upstream
+via PR #4278, so both are demo-only here, NOT claims. XPHS is the
+honest first lane: no upstream file, no open PR or issue for it.
 """
 
 from __future__ import annotations
 
 import datetime as _dt
 
-__all__ = ["MarketCalendar", "BursaMalaysia", "NasdaqStockholm", "MARKETS",
-           "easter_sunday"]
+__all__ = ["MarketCalendar", "BursaMalaysia", "NasdaqStockholm",
+           "PhilippineStockExchange", "MARKETS", "easter_sunday"]
 
 
 def easter_sunday(year: int) -> _dt.date:
@@ -382,7 +384,17 @@ class NasdaqStockholm(MarketCalendar):
         return {d: n for d, n in sorted(raw.items()) if d.weekday() < 5}
 
 
+# Imported here, not at the top: philippine_stock_exchange imports
+# MarketCalendar and easter_sunday from this module, so it can only
+# load once those names exist.
+from .philippine_stock_exchange import PhilippineStockExchange  # noqa: E402
+
 MARKETS: dict[str, MarketCalendar] = {
     "XKLS": BursaMalaysia(),
     "XSTO": NasdaqStockholm(),
+    # XPHS lives in philippine_stock_exchange.py (its own module: the
+    # proclamation-based table and its citations are long enough to
+    # deserve the file). Registered here so the engine, CLI and
+    # validation harness pick it up with no other change.
+    "XPHS": PhilippineStockExchange(),
 }

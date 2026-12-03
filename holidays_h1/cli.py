@@ -54,14 +54,16 @@ def main(argv=None) -> int:
     out: list[str] = []
     if args.demo:
         for mic, ym in (("XKLS", (2026, 6)), ("XSTO", (2026, 12)),
-                        ("XKLS", (2026, 2))):
+                        ("XKLS", (2026, 2)), ("XPHS", (2026, 4))):
             out.append(_render_table(mic, *ym))
             out.append("")
         # Settlement examples across a holiday cluster (Bursa, June 2026)
-        # and across Christmas (Stockholm, Dec 2026).
+        # and across Christmas (Stockholm, Dec 2026), plus the PSE Holy
+        # Week cluster (Maundy Thursday + Good Friday, Apr 2026).
         out.append("Settlement examples (T+2):")
         for mic, trade in (("XKLS", "2026-05-26"), ("XKLS", "2026-05-29"),
-                           ("XSTO", "2026-12-22"), ("XSTO", "2026-12-23")):
+                           ("XSTO", "2026-12-22"), ("XSTO", "2026-12-23"),
+                           ("XPHS", "2026-04-01"), ("XPHS", "2026-03-19")):
             t = _dt.date.fromisoformat(trade)
             out.append(f"  {mic} trade {trade} ({market_status(t, mic)})"
                        f" -> settles {settlement_date(t, mic)}")

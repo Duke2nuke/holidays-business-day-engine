@@ -65,9 +65,9 @@ def _etd_coverage() -> str:
         import exchange_trading_days as etd  # type: ignore
         ex = getattr(etd, "EXCHANGES", {})
         names = sorted(ex) if isinstance(ex, dict) else sorted(dir(etd))
-        mine = [m for m in ("XKLS", "XSTO") if m in names]
+        mine = [m for m in ("XKLS", "XSTO", "XPHS") if m in names]
         return (f"installed (v{getattr(etd, '__version__', '?')}); "
-                f"covers XKLS/XSTO: {mine or 'neither — cannot cross-check dates'}")
+                f"covers XKLS/XSTO/XPHS: {mine or 'none — cannot cross-check dates'}")
     except ImportError:
         return "not installed in this interpreter"
 
@@ -103,9 +103,13 @@ def main() -> int:
     lines.append("")
 
     for mic, cal in MARKETS.items():
+        # Only years the calendar claims to be complete for: XKLS is
+        # tabulated for 2018/2026/2027, XSTO is computable for any
+        # year, XPHS is tabulated for 2026/2027 only (2020 is
+        # specials-only — see philippine_stock_exchange.py).
         for year in YEARS:
-            if mic == "XSTO" and year == 2018:
-                pass  # XSTO is computable for any year; include it.
+            if year not in cal.supported_years:
+                continue
             mine = set(cal.closures_for_year(year))
             mine_half = set(cal.half_days_for_year(year))
             mine_trading = len(cal.trading_days(year))
@@ -116,6 +120,8 @@ def main() -> int:
             # --- independent second implementation (always runs) ---
             if mic == "XKLS":
                 ind_c, ind_h = ind.xkls_closures(year), ind.xkls_half_days(year)
+            elif mic == "XPHS":
+                ind_c, ind_h = ind.xphs_closures(year), ind.xphs_half_days(year)
             else:
                 ind_c, ind_h = ind.xsto_closures(year), ind.xsto_half_days(year)
             miss = sorted(mine ^ ind_c)
@@ -175,6 +181,36 @@ def main() -> int:
                                      "public-holiday list for 2027 does list it. The "
                                      "prototype keeps it and flags it as provisional "
                                      "until Bursa's 2027 notice confirms it.")
+                    if mic == "XPHS" and year == 2026:
+                        lines.append("  - Reading of the 2026 XPHS mismatch: PMC's XPHS "
+                                     "calendar has no closure for All Souls' Day "
+                                     "(Mon 2 Nov 2026). The PSE's own memo CN-No. "
+                                     "2026-0052 (26 Oct 2026) says 'there will be no "
+                                     "trading on November 02, 2026 (All Souls' Day)', "
+                                     "per Proclamation No. 1006 — and the exchange_calendars "
+                                     "XPHS source only keeps 2 November when it falls "
+                                     "on a Friday ('Friday after All Saint's Day'), "
+                                     "which is a rule error for 2026. Primary source "
+                                     "(exchange memo + proclamation) wins; the "
+                                     "prototype keeps 2 Nov 2026. Trading-day counts "
+                                     "tell the same story: prototype 243 vs PMC 244, "
+                                     "exactly this one date.")
+                    if mic == "XPHS" and year == 2027:
+                        lines.append("  - Reading of the 2027 XPHS mismatches: PMC's XPHS "
+                                     "calendar closes 10 Mar 2027 (Eid'l Fitr) and "
+                                     "17 May 2027 (Eid'l Adha) — both are ummalqura "
+                                     "astronomical ESTIMATES in the exchange_calendars "
+                                     "source tables. Proclamation No. 1427 says the "
+                                     "Eid dates 'shall hereafter be issued after the "
+                                     "approximate dates ... have been determined', so "
+                                     "as of 3 Dec 2026 they are NOT proclaimed and "
+                                     "this prototype does not list them. The third "
+                                     "mismatch is All Souls' Day (Tue 2 Nov 2027), "
+                                     "which the prototype has per Proclamation No. "
+                                     "1427 and PMC lacks (its 2-November rule only "
+                                     "fires on Fridays). Trading days: prototype 249 "
+                                     "vs PMC 248 — the two unproclaimed Eid estimates "
+                                     "minus the one missing All Souls' Day.")
             else:
                 lines.append("- pandas_market_calendars: NOT RUN in this interpreter.")
             lines.append("")
@@ -184,10 +220,13 @@ def main() -> int:
                  f"{pmc_mismatch} against pandas_market_calendars — the documented "
                  f"PMC disagreements above).")
     lines.append("")
-    lines.append("What was NOT validated: no live check against Bursa's or "
-                 "Nasdaq's own websites was possible from this sandbox (no "
-                 "browser task in this run); the 2027 XKLS Islamic dates are "
-                 "provisional; settlement conventions (T+2, EU T+1 from "
+    lines.append("What was NOT validated: no live check against Bursa's, "
+                 "Nasdaq's or the PSE's own websites was possible from this "
+                 "sandbox (no browser task in this run); the 2027 XKLS "
+                 "Islamic dates are provisional; the 2027 XPHS Eid dates "
+                 "are not yet proclaimed and are deliberately absent; XPHS "
+                 "2020 is specials-only (the COVID suspension) and is not "
+                 "a complete year; settlement conventions (T+2, EU T+1 from "
                  "11 Oct 2027) were checked against secondary reporting only.")
     REPORT.write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

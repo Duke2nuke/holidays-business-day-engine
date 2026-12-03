@@ -106,6 +106,135 @@ class TestXKLSHistorical(unittest.TestCase):
         self.assertFalse(is_business_day(D(2018, 5, 11), "XKLS"))
 
 
+# --- XPHS snapshots ---------------------------------------------------------
+
+class TestXPHS2026(unittest.TestCase):
+    def test_closures_exact(self):
+        # Proclamation No. 1006 + the two Eid proclamations: 18 weekday
+        # closures. Black Saturday (Sat 4 Apr) and All Saints' Day
+        # (Sun 1 Nov) are NOT in the table — no observed shift.
+        got = MARKETS["XPHS"].closures_for_year(2026)
+        self.assertEqual([d.isoformat() for d in got], [
+            "2026-01-01", "2026-02-17", "2026-03-20", "2026-04-02",
+            "2026-04-03", "2026-04-09", "2026-05-01", "2026-05-27",
+            "2026-06-12", "2026-08-21", "2026-08-31", "2026-11-02",
+            "2026-11-30", "2026-12-08", "2026-12-24", "2026-12-25",
+            "2026-12-30", "2026-12-31",
+        ])
+
+    def test_trading_day_count(self):
+        # 261 weekdays - 18 closures = 243 trading days.
+        self.assertEqual(len(MARKETS["XPHS"].trading_days(2026)), 243)
+
+    def test_no_half_days(self):
+        # The PSE has no half-days: a day is a full session or closed.
+        cal = MARKETS["XPHS"]
+        self.assertEqual(cal.half_days_for_year(2026), {})
+        self.assertEqual(cal.half_day_close, "")
+
+    def test_weekend_holidays_no_extra_closure(self):
+        # Black Saturday (Sat 4 Apr 2026) and All Saints' Day
+        # (Sun 1 Nov 2026) produce no weekday closure of their own.
+        self.assertNotIn(D(2026, 4, 4), MARKETS["XPHS"])
+        self.assertNotIn(D(2026, 11, 1), MARKETS["XPHS"])
+        # ... but the market is closed on those days anyway (weekend).
+        self.assertFalse(is_business_day(D(2026, 4, 4), "XPHS"))
+        self.assertFalse(is_business_day(D(2026, 11, 1), "XPHS"))
+
+    def test_edsa_is_a_trading_day(self):
+        # EDSA People Power Anniversary (25 Feb) is a special *working*
+        # day in Proclamation No. 1006 — the market is OPEN.
+        self.assertTrue(is_business_day(D(2026, 2, 25), "XPHS"))
+        self.assertNotIn(D(2026, 2, 25), MARKETS["XPHS"])
+
+    def test_names(self):
+        cal = MARKETS["XPHS"]
+        self.assertEqual(cal[D(2026, 3, 20)], "Eid'l Fitr")
+        self.assertEqual(cal[D(2026, 11, 2)], "All Souls' Day")
+        self.assertEqual(cal[D(2026, 12, 8)],
+                         "Feast of the Immaculate Conception")
+        with self.assertRaises(KeyError):
+            _ = cal[D(2026, 2, 26)]  # ordinary trading day
+
+
+class TestXPHS2027(unittest.TestCase):
+    def test_closures_exact(self):
+        # Proclamation No. 1427: 12 weekday closures. The six 2027
+        # holidays that fall on Saturdays (CNY 6 Feb, Black Saturday
+        # 27 Mar, Labor Day 1 May, Independence Day 12 Jun, Ninoy
+        # Aquino Day 21 Aug, Christmas Day 25 Dec) are not closures.
+        got = MARKETS["XPHS"].closures_for_year(2027)
+        self.assertEqual([d.isoformat() for d in got], [
+            "2027-01-01", "2027-03-25", "2027-03-26", "2027-04-09",
+            "2027-08-30", "2027-11-01", "2027-11-02", "2027-11-30",
+            "2027-12-08", "2027-12-24", "2027-12-30", "2027-12-31",
+        ])
+
+    def test_trading_day_count_provisional(self):
+        # 261 weekdays - 12 closures = 249, provisional: the Eid
+        # proclamations are not out yet and can only lower this number.
+        self.assertEqual(len(MARKETS["XPHS"].trading_days(2027)), 249)
+
+    def test_eid_dates_not_yet_proclaimed(self):
+        # The exchange_calendars XPHS table *estimates* Eid'l Fitr on
+        # 10 Mar 2027 and Eid'l Adha on 17 May 2027. Proclamation
+        # No. 1427 says the Eid dates will be issued separately, so
+        # this prototype does NOT list them. If the proclamations
+        # land on these dates, add them then — do not pre-claim them.
+        self.assertNotIn(D(2027, 3, 10), MARKETS["XPHS"])
+        self.assertNotIn(D(2027, 5, 17), MARKETS["XPHS"])
+        self.assertTrue(is_business_day(D(2027, 3, 10), "XPHS"))
+        self.assertTrue(is_business_day(D(2027, 5, 17), "XPHS"))
+
+    def test_no_half_days(self):
+        self.assertEqual(MARKETS["XPHS"].half_days_for_year(2027), {})
+
+    def test_edsa_is_a_trading_day(self):
+        self.assertTrue(is_business_day(D(2027, 2, 25), "XPHS"))
+
+
+class TestXPHS2020COVID(unittest.TestCase):
+    def test_covid_suspension(self):
+        # The one-off historical case: trading suspended Tue 17 and
+        # Wed 18 Mar 2020 (Luzon lockdown), resumed Thu 19 Mar 2020.
+        cal = MARKETS["XPHS"]
+        self.assertIn(D(2020, 3, 17), cal)
+        self.assertIn(D(2020, 3, 18), cal)
+        self.assertEqual(cal[D(2020, 3, 17)],
+                         "COVID-19 lockdown — trading suspended")
+        # The market traded Mon 16 Mar (PSEi closed down 7.9%) and
+        # resumed Thu 19 Mar on shortened hours — both trading days.
+        self.assertTrue(is_business_day(D(2020, 3, 16), "XPHS"))
+        self.assertTrue(is_business_day(D(2020, 3, 19), "XPHS"))
+        self.assertFalse(is_business_day(D(2020, 3, 17), "XPHS"))
+        self.assertFalse(is_business_day(D(2020, 3, 18), "XPHS"))
+
+    def test_2020_is_not_a_complete_year(self):
+        # 2020 is specials-only: the fixed-date fallback runs, but
+        # the annually-proclaimed days (e.g. Eid'l Fitr 25 May 2020)
+        # are not in the table. The year is deliberately outside
+        # supported_years so the validation harness never treats it
+        # as complete.
+        self.assertNotIn(2020, MARKETS["XPHS"].supported_years)
+        self.assertNotIn(D(2020, 5, 25), MARKETS["XPHS"])
+
+
+class TestXPHSEngine(unittest.TestCase):
+    def test_settlement_across_holy_week(self):
+        # Trade Wed 1 Apr 2026 -> T+2 skips Maundy Thu + Good Fri.
+        self.assertEqual(settlement_date(D(2026, 4, 1), "XPHS"), D(2026, 4, 7))
+        # Trade Thu 19 Mar 2026 -> T+2 skips Fri 20 Mar (Eid'l Fitr).
+        self.assertEqual(settlement_date(D(2026, 3, 19), "XPHS"), D(2026, 3, 24))
+
+    def test_next_business_day_across_eid(self):
+        self.assertEqual(next_business_day(D(2026, 3, 19), "XPHS"), D(2026, 3, 23))
+
+    def test_statuses(self):
+        self.assertEqual(market_status(D(2026, 11, 2), "XPHS"), "closed-holiday")
+        self.assertEqual(market_status(D(2026, 2, 25), "XPHS"), "open")
+        self.assertEqual(market_status(D(2026, 3, 21), "XPHS"), "closed-weekend")
+
+
 # --- XSTO snapshots ---------------------------------------------------------
 
 class TestXSTO2026(unittest.TestCase):
@@ -255,11 +384,15 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("Bursa Malaysia (XKLS)", out.stdout)
         self.assertIn("Nasdaq Stockholm (XSTO)", out.stdout)
+        self.assertIn("Philippine Stock Exchange (XPHS)", out.stdout)
         self.assertIn("2026-06-01", out.stdout)
         self.assertIn("settles 2026-06-04", out.stdout)
         # Third demo table: XKLS Feb 2026 shows the half-day + CNY cluster.
         self.assertIn("2026-02-16", out.stdout)
         self.assertIn("half-day", out.stdout)
+        # Fourth demo table: XPHS Apr 2026 shows the Holy Week cluster.
+        self.assertIn("2026-04-02", out.stdout)
+        self.assertIn("settles 2026-04-07", out.stdout)
 
     def test_cli_single_month(self):
         out = subprocess.run([sys.executable, "-m", "holidays_h1.cli",
