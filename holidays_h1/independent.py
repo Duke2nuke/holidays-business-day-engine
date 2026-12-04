@@ -151,7 +151,8 @@ def xphs_closures(year: int) -> set[_dt.date]:
 
 
 def xphs_half_days(year: int) -> set[_dt.date]:
-    # The PSE has no half-days (see philippine_stock_exchange.py).
+    # No regularly scheduled half-days in the supported years
+    # (see philippine_stock_exchange.py).
     return set()
 
 

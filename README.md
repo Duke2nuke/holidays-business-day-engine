@@ -1,7 +1,7 @@
 # Holidays H1 — Financial Markets + Business-Day Engine (Prototype 1)
 
 **Author:** Aarambh Maan Shrestha (GitHub: Duke2nuke), 3rd-year B.Tech CSE (AI/ML), SRM KTR
-**Status:** Standalone prototype for a GSoC 2027 proposal, published here so mentors can see it. Nothing here is a PR to upstream `holidays`. His Holidays PRs #4119 and #4293 (the dedup fix for #4216) are both merged upstream; this prototype is separate work.
+**Status:** Standalone prototype for a GSoC 2027 proposal, published here so mentors can see it. XPHS is now also an upstream pull request (#4364, opened 4 Dec 2026, under review); the rest here is a prototype only. His Holidays PRs #4119, #4293 (the dedup fix for #4216) and #4374 are merged upstream, and #4363 and #4378 are also open; this prototype is separate work.
 
 **Run it (stdlib only, no install):**
 
@@ -13,14 +13,17 @@ python3 validate.py                           # cross-check harness (see below)
 
 ## What this is
 
-Three new exchange calendars end-to-end, plus the business-day engine that
-sits on top of them — the layer a trading application actually calls.
+One new exchange calendar (XPHS) end-to-end, plus the business-day engine that
+sits on top of it — the layer a trading application actually calls. XKLS
+and XSTO are kept here only as worked examples for the validation
+harness: XSTO is now merged upstream and XKLS has an open upstream PR,
+so neither is a new calendar to offer.
 
 | Market | MIC | Closures 2026 | Half-days 2026 | Trading days 2026 |
 |---|---|---|---|---|
 | Bursa Malaysia | XKLS | 16 | 1 (16 Feb, eve of CNY, close 12:30) | 245 |
 | Nasdaq Stockholm | XSTO | 10 | 5 (13:00 close) | 251 |
-| Philippine Stock Exchange | XPHS | 18 | 0 (the PSE has no half-days) | 243 |
+| Philippine Stock Exchange | XPHS | 18 | 0 in 2026; 2 in 2021 (24 and 31 Dec, shortened sessions) | 243 |
 
 The engine (`holidays_h1/engine.py`): `is_business_day()`,
 `market_status()` (`open` / `half-day` / `closed-weekend` /
@@ -37,12 +40,12 @@ morning still settle. Demo output is saved in `demo_output.txt`.
   pandas_market_calendars.
 - **XSTO:** five half-days in 2026 (5 Jan, 2 Apr, 30 Apr, 13 May, 30 Oct),
   all closing 13:00 CET per the Nasdaq Nordic Market Model.
-- **XPHS:** none. The PSE has no half-days — a day is a full session
-  or a full closure ("The exchange either runs a full session or is
-  closed for the whole day", pseye.site; exchange_calendars' XPHS
-  docstring: "Early Closes: None"). The shortened 09:30–13:00 sessions
-  of Mar–Apr 2020 were a temporary emergency schedule, not calendar
-  half-days, so they are not encoded.
+- **XPHS:** two, both in 2021 — 24 and 31 December 2021, when sessions
+  were shortened. The market has no regularly scheduled half-days, so a
+  day is otherwise a full session or a full closure. The shortened
+  09:30–13:00 sessions of Mar–Apr 2020 were a temporary emergency
+  schedule, not calendar half-days, so they are not encoded. (Verified
+  in upstream PR #4364.)
 
 ### Historical-closure case
 
@@ -86,8 +89,8 @@ calendar should plug into. So:
    Philippine Stock Exchange, incl. the proclamation-table method
    (tabulate the annual proclamation; never compute an Eid date that
    has not been proclaimed), the no-shift rule, and the COVID
-   suspension one-off. No upstream file, PR or issue exists for XPHS
-   (verified 3 Dec 2026) — this is the calendar to offer first.
+   suspension one-off. Upstream PR #4364 opened 4 Dec 2026 and is
+   under review — this calendar is now the open upstream lane.
 3. **Milestone 2 — XKLS (demo only now).** Bursa Malaysia, incl. the
    observed-shift rule (Sunday holiday → Monday), the eve half-day
    rule, and the GE14 one-off. **Status changed 30 Nov 2026:** Add
@@ -114,21 +117,22 @@ Markets") submitted 13 exchanges and merged 11 PRs: CME (#3617), BMV
 (#3639), TSX (#3680), NYSE/XNYS (#3600), SIX (#3692), BME (#3710), JSE
 (#3714), TWSE (#3740), NZX (#3757), SGX (#3719), KRX (#3725); TASE
 (#3768) was still open, and 2 calendars remained. This prototype
-**strictly avoids all of those**: it builds only XKLS, XSTO and XPHS,
-which the 2026 project did not do, plus the business-day/settlement API layer,
-which the 2026 project did not build. It reuses nothing from the 2026
+**strictly avoids all of those**: it builds only XPHS as a new
+calendar, which the 2026 project did not do, plus the
+business-day/settlement API layer, which the 2026 project did not
+build. XKLS and XSTO are kept only as demo/validation examples —
+XSTO is merged upstream and XKLS has an open upstream PR — so neither
+is offered here as a new calendar. It reuses nothing from the 2026
 PRs and does not re-do any merged exchange.
 
 **Upstream status — read before touching the real repo (updated
-3 Dec 2026):** XKLS and XSTO are BOTH taken now. XSTO was merged
+4 Dec 2026):** XKLS and XSTO are BOTH taken now. XSTO was merged
 upstream via PR #4278 (PPsyrius, 30 Nov 2026), and XKLS has an open PR
 #4279 by yashgoyal0110 (opened 30 Nov 2026). This prototype is a
 **local proposal demo only, NOT a competing claim** for either of
 them. Do not open a competing PR or comment on #4278/#4279 claiming
-XKLS or XSTO. The honest path is **XPHS first** — no upstream file,
-no open PR, no open issue for the Philippine Stock Exchange as of
-3 Dec 2026 — with the prototype offered as a starting point, not a
-rival PR.
+XKLS or XSTO. XPHS is now upstream PR #4364 (opened 4 Dec 2026,
+under review) — the prototype was the starting point for that PR.
 
 ## Validation — what was actually checked
 
@@ -259,8 +263,8 @@ material code con left = stop per the standing instruction.
 | 1 | Judge | The 2027 Eid dates looked like a gap: PMC closes 10 Mar and 17 May 2027, the prototype closes neither — looks like two missing holidays | Both are ummalqura estimates, not proclaimed dates (Proc. 1427 says they "shall hereafter be issued"); the prototype deliberately excludes them, a test locks the exclusion in, and the validation report documents the disagreement instead of hiding it |
 | 2 | Judge | PMC disagreed on 2 Nov 2026 (All Souls' Day) — one of the two sources is wrong, and the harness alone can't say which | Checked the primary source: PSE memo CN-No. 2026-0052 explicitly closes 2 Nov 2026, and the exchange_calendars source shows why PMC drops it (its 2-November rule only fires on Fridays). Prototype follows the memo; the finding is documented with the memo number |
 | 3 | Real user | The old README told him to offer XKLS first on #4279 and XSTO as the backup — both lanes are now taken, so the next-steps section would send him into a claimed lane | Spine re-ordered: XPHS is Milestone 1 (the free lane), XKLS/XSTO demoted to demo-only with the 30 Nov status change stated; next steps rewritten to match |
-| 4 | Rival | "Why a third calendar when the first two are taken — isn't this just padding?" | XPHS is the only one of the three with no upstream file, PR or issue (verified 3 Dec 2026); the README states that plainly, and the XPHS table is the only one built from proclamations rather than computable rules — it is the proposal's new first lane, not padding |
-| 5 | Sceptic | "A calendar with no half-days and a 2020 year that isn't complete looks unfinished" | No half-days is the exchange's own fact (pseye + exchange_calendars both say none), not a gap; 2020 is explicitly specials-only and outside `supported_years`, with a test asserting exactly that — incompleteness is labelled, not hidden |
+| 4 | Rival | "Why a third calendar when the first two are taken — isn't this just padding?" | XPHS was the only one of the three with no upstream file, PR or issue (verified 3 Dec 2026), and it is now upstream PR #4364 (opened 4 Dec 2026, under review); the README states that plainly, and the XPHS table is the only one built from proclamations rather than computable rules — it is the proposal's new first lane, not padding |
+| 5 | Sceptic | "A calendar with no half-days and a 2020 year that isn't complete looks unfinished" | The exchange has two half-days (24 and 31 Dec 2021, shortened sessions), recorded in upstream PR #4364 — the "no half-days" claim was wrong and is corrected above; 2020 is explicitly specials-only and outside `supported_years`, with a test asserting exactly that — incompleteness is labelled, not hidden |
 | 6 | Judge | The circular import: `philippine_stock_exchange.py` needs `MarketCalendar` from `calendars.py`, and `calendars.py` registers XPHS | Import moved to just above the `MARKETS` dict in `calendars.py` with a comment explaining why; tests pass and the import order is verified by the suite |
 | 7 | Judge | 2027 trading-day count (249) could silently go stale when the Eid proclamations land | Count is labelled provisional in code, tests and README, with the direction stated (it can only drop) — no silent staleness |
 
@@ -290,13 +294,11 @@ material code con left = stop per the standing instruction.
 1. When well: read `validation_report.md` and `demo_output.txt`.
 2. Verify the 3 disputed Bursa dates (20 Mar 2026, 2 Jun 2026,
    16 Aug 2027) against Bursa's own trading calendar (live browser).
-3. XPHS first: the PSE memos cited in
-   `philippine_stock_exchange.py` are republished copies — read the
-   originals on documents.pse.com.ph (live browser) before any
-   upstream PR, and check whether an Add request for the Philippine
-   Stock Exchange exists; if not, the prototype is the starting
-   point for one. Do NOT offer XKLS (#4279, open PR) or XSTO
-   (#4278, merged) — both lanes are taken.
+3. XPHS is now upstream PR #4364 (opened 4 Dec 2026, under review).
+   The PSE memos cited in `philippine_stock_exchange.py` are
+   republished copies — read the originals on documents.pse.com.ph
+   (live browser) while the review is open. Do NOT offer XKLS (#4279,
+   open PR) or XSTO (#4278, merged) — both lanes are taken.
 4. When the 2027 Eid proclamations issue, add the two dates to the
    XPHS 2027 table and re-check the 249 trading-day count.
 5. Upstream port per Milestone 4, in the real `holidays` dev

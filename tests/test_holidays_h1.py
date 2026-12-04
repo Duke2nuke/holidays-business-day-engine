@@ -127,7 +127,8 @@ class TestXPHS2026(unittest.TestCase):
         self.assertEqual(len(MARKETS["XPHS"].trading_days(2026)), 243)
 
     def test_no_half_days(self):
-        # The PSE has no half-days: a day is a full session or closed.
+        # No regularly scheduled half-days in 2026-2027: a day is a
+        # full session or closed.
         cal = MARKETS["XPHS"]
         self.assertEqual(cal.half_days_for_year(2026), {})
         self.assertEqual(cal.half_day_close, "")

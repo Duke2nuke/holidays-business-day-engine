@@ -44,11 +44,14 @@ Sources (primary first):
     (2026-03-20 and 2026-05-27). Two independent sources agree.
   * Trading hours Mon-Fri 09:30-15:30 Asia/Manila
     (exchange_calendars XPHS docstring; marketcalendars.com PSE page).
-  * No half-days: "The exchange either runs a full session or is
-    closed for the whole day. There is no shortened trading day on the
-    PSE calendar." (https://pseye.site/trading-holidays); the
+  * Half-days: the market has no regularly scheduled half-days —
+    a day is a full session or a full closure
+    ("The exchange either runs a full session or is closed for the
+    whole day", https://pseye.site/trading-holidays; the
     exchange_calendars XPHS docstring likewise lists
-    "Early Closes: None".
+    "Early Closes: None"). Exception: two shortened sessions,
+    24 and 31 Dec 2021, recorded in upstream PR #4364 — outside
+    this prototype's supported years (2026-2027), so not encoded here.
 
 Rules that shape the table:
   * Regular holidays AND special (non-working) days are both full
@@ -219,8 +222,11 @@ class PhilippineStockExchange(MarketCalendar):
         return dict(sorted(out.items()))
 
     def half_days_for_year(self, year: int) -> dict[_dt.date, str]:
-        # The PSE has no half-days: a day is a full session or a full
-        # closure (see module docstring). The Mar-Apr 2020 shortened
-        # sessions (09:30-13:00) were a temporary emergency schedule,
-        # not calendar half-days, so they are not encoded here.
+        # No regularly scheduled half-days: a day is a full session or
+        # a full closure (see module docstring). The two shortened
+        # sessions of 24 and 31 Dec 2021 are outside the supported
+        # years (2026-2027), so they are not encoded here. The Mar-Apr
+        # 2020 shortened sessions (09:30-13:00) were a temporary
+        # emergency schedule, not calendar half-days, so they are not
+        # encoded here either.
         return {}
